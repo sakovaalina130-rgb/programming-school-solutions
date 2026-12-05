@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дом на CSS</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #dceef5;
+            font-family: Arial, sans-serif;
+        }
+
+        .scene {
+            width: min(420px, 100%);
+            padding: 25px 10px 0;
+            background: linear-gradient(#bde1f3 85%, #a5be8c 85%);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .house {
+            position: relative;
+            width: 290px;
+            height: 290px;
+            margin: 35px auto 30px;
+        }
+
+        .base {
+            position: absolute;
+            left: 20px;
+            bottom: 0;
+            width: 250px;
+            height: 170px;
+            background: #f2c98f;
+            border: 4px solid #ad7951;
+        }
+
+        .roof {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 145px solid transparent;
+            border-right: 145px solid transparent;
+            border-bottom: 120px solid #a64b40;
+            z-index: 2;
+        }
+
+        .chimney {
+            position: absolute;
+            top: 8px;
+            right: 44px;
+            width: 32px;
+            height: 100px;
+            background: #84584a;
+            z-index: 1;
+        }
+
+        .chimney::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -4px;
+            width: 40px;
+            height: 9px;
+            background: #69473e;
+        }
+
+        .window {
+            position: absolute;
+            top: 37px;
+            left: 35px;
+            width: 70px;
+            height: 70px;
+            border: 6px solid #fff9e9;
+            border-radius: 50%;
+            background: #8bc5df;
+            overflow: hidden;
+        }
+
+        .window::before,
+        .window::after {
+            content: "";
+            position: absolute;
+            background: #fff9e9;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .window::before {
+            width: 5px;
+            height: 100%;
+        }
+
+        .window::after {
+            width: 100%;
+            height: 5px;
+        }
+
+        .door {
+            position: absolute;
+            right: 33px;
+            bottom: 0;
+            width: 65px;
+            height: 108px;
+            background: #9a654a;
+            border: 5px solid #fff9e9;
+            border-bottom: 0;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .door::after {
+            content: "";
+            position: absolute;
+            top: 52%;
+            right: 8px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #eed493;
+        }
+    </style>
+</head>
+<body>
+    <main class="scene" aria-label="Дом с треугольной крышей, круглым окном, дымоходом и дверью">
+        <div class="house">
+            <div class="chimney"></div>
+            <div class="base">
+                <div class="window"></div>
+                <div class="door"></div>
+            </div>
+            <div class="roof"></div>
+        </div>
+    </main>
+</body>
+</html>
