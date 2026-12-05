@@ -1,18 +1,9 @@
-// Глубокое копирование с сохранением прототипов и циклических ссылок.
 function deepClone(source) {
-    // Храним соответствие между исходными объектами и их копиями.
     const visited = new WeakMap();
 
     function clone(value) {
-        // Примитивы неизменяемы, а функции сохраняем по ссылке.
-        if (value === null || typeof value !== "object") {
-            return value;
-        }
-
-        // Если объект уже скопирован, используем его готовую копию.
-        if (visited.has(value)) {
-            return visited.get(value);
-        }
+        if (value === null || typeof value !== "object") return value;
+        if (visited.has(value)) return visited.get(value);
 
         let copy;
 
@@ -26,25 +17,21 @@ function deepClone(source) {
             copy = new Set();
         } else if (value instanceof RegExp) {
             copy = new RegExp(value.source, value.flags);
-        } else if (value instanceof Number ||
-                   value instanceof String ||
-                   value instanceof Boolean) {
+        } else if (value instanceof Number || value instanceof String ||
+                   value instanceof Boolean || value instanceof Symbol ||
+                   value instanceof BigInt) {
             copy = Object(value.valueOf());
-        } else if (Object.prototype.toString.call(value) === "[object Symbol]" ||
-                   Object.prototype.toString.call(value) === "[object BigInt]") {
-            copy = Object(value.valueOf());
+        } else if (value instanceof WeakMap || value instanceof WeakSet ||
+                   value instanceof Promise || value instanceof ArrayBuffer ||
+                   ArrayBuffer.isView(value)) {
+            throw new TypeError("Этот тип объекта не поддерживается");
         } else {
-            // Обычные объекты и экземпляры пользовательских классов.
-            // Для остальных специальных типов нельзя просто скопировать свойства.
-            if (Object.prototype.toString.call(value) !== "[object Object]") {
-                throw new TypeError("Этот тип объекта не поддерживается");
-            }
             copy = Object.create(Object.getPrototypeOf(value));
         }
 
         Object.setPrototypeOf(copy, Object.getPrototypeOf(value));
 
-        // Запоминаем копию до рекурсии, чтобы обработать циклические ссылки.
+        // Запоминаем копию до рекурсии для циклических ссылок.
         visited.set(value, copy);
 
         if (value instanceof Map) {
@@ -57,30 +44,20 @@ function deepClone(source) {
             }
         }
 
-        // Reflect.ownKeys учитывает строковые и символьные ключи.
-        // Дескрипторы позволяют сохранить также неперечислимые свойства.
+        // Учитываем все собственные свойства, включая символьные.
         for (const key of Reflect.ownKeys(value)) {
             const descriptor = Object.getOwnPropertyDescriptor(value, key);
-
-            if ("value" in descriptor) {
-                descriptor.value = clone(descriptor.value);
-            }
-
+            if ("value" in descriptor) descriptor.value = clone(descriptor.value);
             Object.defineProperty(copy, key, descriptor);
         }
 
-        // Сохраняем запрет на добавление новых свойств, если он был.
-        if (!Object.isExtensible(value)) {
-            Object.preventExtensions(copy);
-        }
-
+        if (!Object.isExtensible(value)) Object.preventExtensions(copy);
         return copy;
     }
 
     return clone(source);
 }
 
-// Экспорт нужен для запуска тестов через Node.js.
 if (typeof module !== "undefined") {
     module.exports = deepClone;
 }
